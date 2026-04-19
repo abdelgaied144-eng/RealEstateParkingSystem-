@@ -1,0 +1,17 @@
+**/.dockerignore
+**/.git
+**/.gitignore
+**/.project
+**/.settings
+**/.toolstarget
+**/bin
+**/obj
+**/logs
+.dockerignore
+Dockerfile
+docker-compose.yml
+docker-compose.override.yml
+README.md
+LICENSE
+.vscode
+.idea

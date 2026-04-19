@@ -1,0 +1,45 @@
+
+
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: realestate-sqlserver
+    environment:
+      - ACCEPT_EULA=Y
+      - MSSQL_SA_PASSWORD=ParkingSystem2026
+    ports:
+      - "14333:1433"
+    networks:
+      - realestate-network
+    healthcheck:
+      test: ["CMD", "/opt/mssql-tools18/bin/sqlcmd", "-S", "localhost", "-U", "sa", "-P", "ParkingSystem2026", "-C", "-Q", "SELECT 1"]
+      interval: 20s        # Check every 20 seconds instead of 10
+      timeout: 10s         # Give the command more time to run
+      retries: 20          # Try 20 times (total wait time ~6-7 minutes)
+      start_period: 60s
+
+  webapi:
+  
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: realestate-webapi
+    environment:
+      - ASPNETCORE_URLS=http://+:8080
+      - ASPNETCORE_ENVIRONMENT=Development
+      # Use the DOUBLE UNDERSCORE here to override appsettings.json
+      - ConnectionStrings__DefaultConnection=Server=sqlserver;Database=RealEstateParkingDb;User Id=sa;Password=ParkingSystem2026;TrustServerCertificate=True;Encrypt=False;
+      - JWT__ValidAudience=http://localhost:5000
+      - JWT__ValidIssuer=http://localhost:5000
+      - JWT__Secret=YourSuperSecretKeyThatIsAtLeast32CharactersLong!!
+    ports:
+      - "5000:8080"
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    networks:
+      - realestate-network
+
+networks:
+  realestate-network:
+    driver: bridge
